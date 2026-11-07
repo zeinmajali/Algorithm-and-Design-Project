@@ -712,7 +712,7 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
 > State the technique (Backtracking or Branch and Bound). Explain the strategy, how it reduces the work done by brute force, and why it still guarantees an optimal solution.
  
 ```
-[YOUR ANSWER HERE]
+Backtracking. Brute force checks the edges only after all vertices are colored. Backtracking checks after each assignment and abandons the branch as soon as a vertex has the same color as an already-colored neighbor, skipping all its descendants. It stays optimal because the pruned branches contain only invalid colorings, so every valid coloring is still considered.
 ```
  
 #### 3.2.2 Example
@@ -723,13 +723,54 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
  
 > **Example instance:**
 ```
-[YOUR ANSWER HERE]
+Vertices: A B C
+Edges:    A-B  B-C
+Colors available: 1, 2, 3
 ```
  
 > **Search Tree of the Brute-Force Algorithm:**
  
 ```
-[YOUR ANSWER HERE]
+start
++-- A=1
+|   +-- B=1
+|   |   +-- C=1   -> invalid
+|   |   +-- C=2   -> invalid
+|   |   +-- C=3   -> invalid
+|   +-- B=2
+|   |   +-- C=1   -> valid, 2 colors
+|   |   +-- C=2   -> invalid
+|   |   +-- C=3   -> valid, 3 colors
+|   +-- B=3
+|       +-- C=1   -> valid, 2 colors
+|       +-- C=2   -> valid, 3 colors
+|       +-- C=3   -> invalid
++-- A=2
+|   +-- B=1
+|   |   +-- C=1   -> invalid
+|   |   +-- C=2   -> valid, 2 colors
+|   |   +-- C=3   -> valid, 3 colors
+|   +-- B=2
+|   |   +-- C=1   -> invalid
+|   |   +-- C=2   -> invalid
+|   |   +-- C=3   -> invalid
+|   +-- B=3
+|       +-- C=1   -> valid, 3 colors
+|       +-- C=2   -> valid, 2 colors
+|       +-- C=3   -> invalid
++-- A=3
+    +-- B=1
+    |   +-- C=1   -> invalid
+    |   +-- C=2   -> valid, 3 colors
+    |   +-- C=3   -> valid, 2 colors
+    +-- B=2
+    |   +-- C=1   -> valid, 3 colors
+    |   +-- C=2   -> invalid
+    |   +-- C=3   -> valid, 2 colors
+    +-- B=3
+        +-- C=1   -> invalid
+        +-- C=2   -> invalid
+        +-- C=3   -> invalid
 ```
  
 > **Search Tree of the Enhanced Algorithm:**
@@ -737,7 +778,37 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
 > Mark every pruned branch with `[PRUNED: reason]` as shown in the example at the beginning of this report.
  
 ```
-[YOUR ANSWER HERE]
+start
++-- A=1
+|   +-- B=1   [PRUNED: B adjacent to A, both color 1]
+|   +-- B=2
+|   |   +-- C=1   -> valid, 2 colors
+|   |   +-- C=2   [PRUNED: C adjacent to B, both color 2]
+|   |   +-- C=3   -> valid, 3 colors
+|   +-- B=3
+|       +-- C=1   -> valid, 2 colors
+|       +-- C=2   -> valid, 3 colors
+|       +-- C=3   [PRUNED: C adjacent to B, both color 3]
++-- A=2
+|   +-- B=1
+|   |   +-- C=1   [PRUNED: C adjacent to B, both color 1]
+|   |   +-- C=2   -> valid, 2 colors
+|   |   +-- C=3   -> valid, 3 colors
+|   +-- B=2   [PRUNED: B adjacent to A, both color 2]
+|   +-- B=3
+|       +-- C=1   -> valid, 3 colors
+|       +-- C=2   -> valid, 2 colors
+|       +-- C=3   [PRUNED: C adjacent to B, both color 3]
++-- A=3
+    +-- B=1
+    |   +-- C=1   [PRUNED: C adjacent to B, both color 1]
+    |   +-- C=2   -> valid, 3 colors
+    |   +-- C=3   -> valid, 2 colors
+    +-- B=2
+    |   +-- C=1   -> valid, 3 colors
+    |   +-- C=2   [PRUNED: C adjacent to B, both color 2]
+    |   +-- C=3   -> valid, 2 colors
+    +-- B=3   [PRUNED: B adjacent to A, both color 3]
 ```
  
 #### 3.2.3 Implementation
@@ -747,7 +818,38 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-[YOUR ANSWER HERE]
+BACKTRACKING-COLORING(G = (V, E)):
+    n <- |V|
+    for each vertex v in V:
+        color[v] <- 0
+    best_k <- n + 1
+    best_color <- empty
+    calls <- 0
+
+    SOLVE(0)
+    return best_color, best_k, calls
+
+SOLVE(v):
+    calls <- calls + 1
+
+    if v > 0:
+        for each neighbor u of vertex v - 1 with u < v - 1:
+            if color[u] = color[v - 1]:
+                return
+
+    if v = n:
+        k <- number of distinct colors in color
+        if k < best_k:
+            best_k <- k
+            best_color <- copy of color
+        return
+
+    c <- 1
+    while c <= n:
+        color[v] <- c
+        SOLVE(v + 1)
+        c <- c + 1
+    color[v] <- 0
 ```
  
 #### 3.2.4 Time Complexity
@@ -756,22 +858,22 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
  
 > **Best-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-[YOUR ANSWER HERE]
+O(n^2 * n!)
 ```
  
 > **Best case: the kind of input that causes it, and the justification:**
 ```
-[YOUR ANSWER HERE]
+A complete graph. Every vertex must get a different color, so only n!/(n-j+1)! partial colorings survive at depth j. The tree has about n * n! nodes, and each node's conflict check costs O(n).
 ```
  
 > **Worst-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-[YOUR ANSWER HERE]
+O(n^n * n)
 ```
  
 > **Worst case: the kind of input that causes it, and the justification:**
 ```
-[YOUR ANSWER HERE]
+A graph with no edges. Nothing is ever pruned, so the tree still has n^n leaves, and each leaf costs O(n) to count the colors.
 ```
  
 ### 3.3 Enhancement 2
@@ -781,7 +883,7 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
 > State the technique (Backtracking or Branch and Bound). Explain the strategy, how it reduces the work done by brute force, and why it still guarantees an optimal solution.
  
 ```
-[YOUR ANSWER HERE]
+Technique: Branch and Bound. Like backtracking, it abandons a branch when a vertex gets the same color as a colored neighbor. It also keeps the fewest colors found so far as an upper bound and abandons any branch that already uses that many, since it cannot do better. It stays optimal because the abandoned branches are either invalid or cannot beat the best solution.
 ```
  
 #### 3.3.2 Example
@@ -792,13 +894,30 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
  
 > **Example instance:**
 ```
-[YOUR ANSWER HERE]
+Vertices: A B C
+Edges:    A-B  B-C
+Colors available: 1, 2, 3
 ```
  
 > **Search Tree of the Brute-Force Algorithm:**
  
 ```
-[YOUR ANSWER HERE]
+start
++-- A=1
+|   +-- B=1   [PRUNED: B adjacent to A, both color 1]
+|   +-- B=2
+|   |   +-- C=1   -> valid, 2 colors (new best)
+|   |   +-- C=2   [PRUNED: C adjacent to B, both color 2]
+|   |   +-- C=3   [PRUNED: 3 colors already used, best is 2]
+|   +-- B=3   [PRUNED: 2 colors already used, best is 2]
++-- A=2
+|   +-- B=1   [PRUNED: 2 colors already used, best is 2]
+|   +-- B=2   [PRUNED: B adjacent to A, both color 2]
+|   +-- B=3   [PRUNED: 2 colors already used, best is 2]
++-- A=3
+    +-- B=1   [PRUNED: 2 colors already used, best is 2]
+    +-- B=2   [PRUNED: 2 colors already used, best is 2]
+    +-- B=3   [PRUNED: B adjacent to A, both color 3]
 ```
  
 > **Search Tree of the Enhanced Algorithm:**
@@ -806,7 +925,40 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
 > Mark every pruned branch with `[PRUNED: reason]` as shown in the example at the beginning of this report.
  
 ```
-[YOUR ANSWER HERE]
+BRANCH-AND-BOUND-COLORING(G = (V, E)):
+    n <- |V|
+    for each vertex v in V:
+        color[v] <- 0
+    best_k <- n + 1
+    best_color <- empty
+    calls <- 0
+
+    SOLVE(0)
+    return best_color, best_k, calls
+
+SOLVE(v):
+    calls <- calls + 1
+
+    if v > 0:
+        for each neighbor u of vertex v - 1 with u < v - 1:
+            if color[u] = color[v - 1]:
+                return
+
+    k_now <- number of distinct colors among color[0..v-1]
+    if k_now >= best_k:
+        return
+
+    if v = n:
+        best_k <- k_now
+        best_color <- copy of color
+        return
+
+    c <- 1
+    while c <= n:
+        color[v] <- c
+        SOLVE(v + 1)
+        c <- c + 1
+    color[v] <- 0
 ```
  
 #### 3.3.3 Implementation
@@ -816,7 +968,40 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-[YOUR ANSWER HERE]
+BRANCH-AND-BOUND-COLORING(G = (V, E)):
+    n <- |V|
+    for each vertex v in V:
+        color[v] <- 0
+    best_k <- n + 1
+    best_color <- empty
+    calls <- 0
+
+    SOLVE(0)
+    return best_color, best_k, calls
+
+SOLVE(v):
+    calls <- calls + 1
+
+    if v > 0:
+        for each neighbor u of vertex v - 1 with u < v - 1:
+            if color[u] = color[v - 1]:
+                return
+
+    k_now <- number of distinct colors among color[0..v-1]
+    if k_now >= best_k:
+        return
+
+    if v = n:
+        best_k <- k_now
+        best_color <- copy of color
+        return
+
+    c <- 1
+    while c <= n:
+        color[v] <- c
+        SOLVE(v + 1)
+        c <- c + 1
+    color[v] <- 0
 ```
  
 #### 3.3.4 Time Complexity
@@ -825,22 +1010,22 @@ A sparse graph. The tree still has n^n leaves, and since almost every coloring i
  
 > **Best-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-[YOUR ANSWER HERE]
+O(n^3)
 ```
  
 > **Best case: the kind of input that causes it, and the justification:**
 ```
-[YOUR ANSWER HERE]
+A graph with no edges. The first branch followed uses 1 color, which becomes the best. Every other node already uses at least 1 color, so it is abandoned as soon as it is entered. The tree has about n^2 nodes, and each node costs O(n) to count the colors used.
 ```
  
 > **Worst-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-[YOUR ANSWER HERE]
+O(n^n * n)
 ```
  
 > **Worst case: the kind of input that causes it, and the justification:**
 ```
-[YOUR ANSWER HERE]
+A graph where the first colorings found use many more colors than the optimum, so the bound rarely applies. It never visits more nodes than backtracking, so the worst case is the same as backtracking's.
 ```
  
 ## `PHASE 4: Experimental Comparison`
