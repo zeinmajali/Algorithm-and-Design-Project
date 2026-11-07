@@ -647,7 +647,38 @@ A highly dense graph with many saturation updates per scan, where every evaluati
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-[YOUR ANSWER HERE]
+BRUTE-FORCE-COLORING(G = (V, E)):
+    n <- |V|
+    for each vertex v in V:
+        color[v] <- 0
+    best_k <- n + 1
+    best_color <- empty
+    calls <- 0
+
+    SOLVE(0)
+    return best_color, best_k, calls
+
+SOLVE(v):
+    calls <- calls + 1
+
+    if v = n:
+        valid <- true
+        for each edge (a, b) in E:
+            if color[a] = color[b]:
+                valid <- false
+        if valid:
+            k <- number of distinct colors in color
+            if k < best_k:
+                best_k <- k
+                best_color <- copy of color
+        return
+
+    c <- 1
+    while c <= n:
+        color[v] <- c
+        SOLVE(v + 1)
+        c <- c + 1
+    color[v] <- 0
 ```
  
 #### 3.1.2 Time Complexity
@@ -656,22 +687,22 @@ A highly dense graph with many saturation updates per scan, where every evaluati
  
 > **Best-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-[YOUR ANSWER HERE]
+O[n^n]
 ```
  
 > **Best case: the kind of input that causes it, and the justification:**
 ```
-[YOUR ANSWER HERE]
+A dense graph. The tree always has O(n^n) nodes, and most leaves fail the edge check on one of the first edges, so a leaf costs O(1) on average.
 ```
  
 > **Worst-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-[YOUR ANSWER HERE]
+O(n^n * (n+m))
 ```
  
 > **Worst case: the kind of input that causes it, and the justification:**
 ```
-[YOUR ANSWER HERE]
+A sparse graph. The tree still has n^n leaves, and since almost every coloring is valid, each leaf scans all m edges and counts the colors, costing O(n + m).
 ```
  
 ### 3.2 Enhancement 1
