@@ -267,11 +267,11 @@ The bad order let the two endpoints share color 1, which then blocked both color
 ```
 GREEDY( G , ordered):
  for each vertex v in ordered:
-  used ← { c[u] : u ∈ N(v), u already colored}
+  used ← { color[u] : u ∈ N(v), u already colored}
   c ← 1
   while c used: c ← c+1
-  c[v] ← c
- return c
+  color[v] ← c
+ return color
 ```
  
 #### 2.1.5 Algorithm Implementation
@@ -279,7 +279,24 @@ GREEDY( G , ordered):
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-[YOUR ANSWER HERE]
+vector<int> greedy1(vector<vector<int>>& G, int V){
+  vector<int> color(V,0)
+  for (int v=0; v<V; v++){
+    set<int> used;
+    for(int u: G[v]){
+      if (color[u] !=0){
+        used.insert(color[u]);
+      }
+    }
+    int c=1;
+    while(used.count(c)){
+      c++;
+    }
+    color[v] = c;
+   }
+  }
+  return color;
+}
 ```
  
 #### 2.1.6 Time Complexity
