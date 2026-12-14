@@ -281,20 +281,15 @@ GREEDY( G , ordered):
 ```
 vector<int> greedy1(vector<vector<int>>& G, int V){
   vector<int> color(V,0)
-  for (int v=0; v<V; v++){
+  for (int v : V){
     set<int> used;
     for(int u: G[v]){
-      if (color[u] !=0){
-        used.insert(color[u]);
-      }
+      if (color[u] !=0) used.insert(color[u]);
     }
     int c=1;
-    while(used.count(c)){
-      c++;
-    }
+    while(used.count(c)) c++;
     color[v] = c;
    }
-  }
   return color;
 }
 ```
