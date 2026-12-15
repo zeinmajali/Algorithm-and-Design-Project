@@ -619,30 +619,6 @@ DSatur(G):
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <set>
-using namespace std;
-
-struct Vertex {
-    int id;
-    int saturation;
-    int degree;
-};
-
-struct Compare {
-    bool operator()(Vertex a, Vertex b) {
-        if (a.saturation != b.saturation)
-            return a.saturation < b.saturation;
-
-        if (a.degree != b.degree)
-            return a.degree < b.degree;
-
-        return a.id > b.id;
-    }
-};
-
 int DSatur(int n, int m, vector<pair<int, int>> edges) {
     vector<vector<int>> adj(n);
     vector<int> color(n, 0);
@@ -650,30 +626,25 @@ int DSatur(int n, int m, vector<pair<int, int>> edges) {
     vector<int> saturation(n, 0);
     vector<set<int>> neighborColors(n);
 
-    for (auto edge : edges) {
-        int u = edge.first;
-        int v = edge.second;
-
+    for (auto [u, v] : edges) {
         adj[u].push_back(v);
         adj[v].push_back(u);
-
         degree[u]++;
         degree[v]++;
     }
 
-    priority_queue<Vertex, vector<Vertex>, Compare> pq;
+    priority_queue<tuple<int, int, int>> pq;
 
-    for (int i = 0; i < n; i++) {
-        pq.push({i, 0, degree[i]});
-    }
+    for (int i = 0; i < n; i++)
+        pq.push({0, degree[i], -i});
 
     int maxColor = 0;
 
     while (!pq.empty()) {
-        Vertex current = pq.top();
+        auto [sat, deg, id] = pq.top();
         pq.pop();
 
-        int v = current.id;
+        int v = -id;
 
         if (color[v] != 0)
             continue;
@@ -691,33 +662,10 @@ int DSatur(int n, int m, vector<pair<int, int>> edges) {
                 neighborColors[u].insert(c);
                 saturation[u] = neighborColors[u].size();
 
-                pq.push({u, saturation[u], degree[u]});
+                pq.push({saturation[u], degree[u], -u});
             }
         }
     }
-
-    for (int i = 0; i < n; i++) {
-        cout << char('A' + i) << " : Color " << color[i] << endl;
-    }
-
-    return maxColor;
-}
-
-int main() {
-    int n = 7;
-    int m = 11;
-
-    vector<pair<int, int>> edges = {
-        {0, 1}, {0, 3}, {0, 5},
-        {1, 2}, {1, 4}, {1, 6},
-        {2, 4}, {2, 6},
-        {3, 5}, {3, 6},
-        {4, 5}
-    };
-
-    cout << "Number of colors: "<< DSatur(n, m, edges);
-    return 0;
-}
 ```
  
 #### 2.3.6 Time Complexity
