@@ -733,38 +733,45 @@ A highly dense graph with many saturation updates per scan, where every evaluati
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-BRUTE-FORCE-COLORING(G = (V, E)):
-    n <- |V|
-    for each vertex v in V:
-        color[v] <- 0
-    best_k <- n + 1
-    best_color <- empty
-    calls <- 0
+#include <vector>
+using namespace std;
 
-    SOLVE(0)
-    return best_color, best_k, calls
+int bfN;                        // number of vertices
+vector<int> bfU, bfV;           // edge i connects bfU[i] and bfV[i]
+int bfColor[1000], bfBestColor[1000];
+int bfBestK;
+long long bfCalls;
 
-SOLVE(v):
-    calls <- calls + 1
+void bfSolve(int v) {
+    bfCalls++;
+    if (v == bfN) {
+        for (int i = 0; i < (int)bfU.size(); i++) {
+            if (bfColor[bfU[i]] == bfColor[bfV[i]]) return;
+        }
+        bool seen[1001] = {false};
+        int k = 0;
+        for (int i = 0; i < bfN; i++) {
+            if (!seen[bfColor[i]]) { seen[bfColor[i]] = true; k++; }
+        }
+        if (k < bfBestK) {
+            bfBestK = k;
+            for (int i = 0; i < bfN; i++) bfBestColor[i] = bfColor[i];
+        }
+        return;
+    }
+    for (int c = 1; c <= bfN; c++) {
+        bfColor[v] = c;
+        bfSolve(v + 1);
+    }
+    bfColor[v] = 0;
+}
 
-    if v = n:
-        valid <- true
-        for each edge (a, b) in E:
-            if color[a] = color[b]:
-                valid <- false
-        if valid:
-            k <- number of distinct colors in color
-            if k < best_k:
-                best_k <- k
-                best_color <- copy of color
-        return
-
-    c <- 1
-    while c <= n:
-        color[v] <- c
-        SOLVE(v + 1)
-        c <- c + 1
-    color[v] <- 0
+void runBruteForce() {
+    for (int i = 0; i < bfN; i++) bfColor[i] = 0;
+    bfBestK = bfN + 1;
+    bfCalls = 0;
+    bfSolve(0);
+}
 ```
  
 #### 3.1.2 Time Complexity
@@ -773,7 +780,7 @@ SOLVE(v):
  
 > **Best-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-O[n^n]
+O(n^n)
 ```
  
 > **Best case: the kind of input that causes it, and the justification:**
@@ -904,38 +911,53 @@ start
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-BACKTRACKING-COLORING(G = (V, E)):
-    n <- |V|
-    for each vertex v in V:
-        color[v] <- 0
-    best_k <- n + 1
-    best_color <- empty
-    calls <- 0
+#include <vector>
+using namespace std;
 
-    SOLVE(0)
-    return best_color, best_k, calls
+int btN;
+vector<int> btAdj[1000];        // btAdj[v] = list of neighbors of v
+int btColor[1000], btBestColor[1000];
+int btBestK;
+long long btCalls;
 
-SOLVE(v):
-    calls <- calls + 1
+int btCount(int upTo) {
+    bool seen[1001] = {false};
+    int k = 0;
+    for (int i = 0; i < upTo; i++) {
+        if (!seen[btColor[i]]) { seen[btColor[i]] = true; k++; }
+    }
+    return k;
+}
 
-    if v > 0:
-        for each neighbor u of vertex v - 1 with u < v - 1:
-            if color[u] = color[v - 1]:
-                return
+void btSolve(int v) {
+    btCalls++;
+    if (v > 0) {
+        int w = v - 1;
+        for (int u : btAdj[w]) {
+            if (u < w && btColor[u] == btColor[w]) return;
+        }
+    }
+    if (v == btN) {
+        int k = btCount(btN);
+        if (k < btBestK) {
+            btBestK = k;
+            for (int i = 0; i < btN; i++) btBestColor[i] = btColor[i];
+        }
+        return;
+    }
+    for (int c = 1; c <= btN; c++) {
+        btColor[v] = c;
+        btSolve(v + 1);
+    }
+    btColor[v] = 0;
+}
 
-    if v = n:
-        k <- number of distinct colors in color
-        if k < best_k:
-            best_k <- k
-            best_color <- copy of color
-        return
-
-    c <- 1
-    while c <= n:
-        color[v] <- c
-        SOLVE(v + 1)
-        c <- c + 1
-    color[v] <- 0
+void runBacktracking() {
+    for (int i = 0; i < btN; i++) btColor[i] = 0;
+    btBestK = btN + 1;
+    btCalls = 0;
+    btSolve(0);
+}
 ```
  
 #### 3.2.4 Time Complexity
@@ -990,6 +1012,53 @@ Colors available: 1, 2, 3
 ```
 start
 +-- A=1
+|   +-- B=1
+|   |   +-- C=1   -> invalid
+|   |   +-- C=2   -> invalid
+|   |   +-- C=3   -> invalid
+|   +-- B=2
+|   |   +-- C=1   -> valid, 2 colors
+|   |   +-- C=2   -> invalid
+|   |   +-- C=3   -> valid, 3 colors
+|   +-- B=3
+|       +-- C=1   -> valid, 2 colors
+|       +-- C=2   -> valid, 3 colors
+|       +-- C=3   -> invalid
++-- A=2
+|   +-- B=1
+|   |   +-- C=1   -> invalid
+|   |   +-- C=2   -> valid, 2 colors
+|   |   +-- C=3   -> valid, 3 colors
+|   +-- B=2
+|   |   +-- C=1   -> invalid
+|   |   +-- C=2   -> invalid
+|   |   +-- C=3   -> invalid
+|   +-- B=3
+|       +-- C=1   -> valid, 3 colors
+|       +-- C=2   -> valid, 2 colors
+|       +-- C=3   -> invalid
++-- A=3
+    +-- B=1
+    |   +-- C=1   -> invalid
+    |   +-- C=2   -> valid, 3 colors
+    |   +-- C=3   -> valid, 2 colors
+    +-- B=2
+    |   +-- C=1   -> valid, 3 colors
+    |   +-- C=2   -> invalid
+    |   +-- C=3   -> valid, 2 colors
+    +-- B=3
+        +-- C=1   -> invalid
+        +-- C=2   -> invalid
+        +-- C=3   -> invalid
+```
+ 
+> **Search Tree of the Enhanced Algorithm:**
+ 
+> Mark every pruned branch with `[PRUNED: reason]` as shown in the example at the beginning of this report.
+ 
+```
+start
++-- A=1
 |   +-- B=1   [PRUNED: B adjacent to A, both color 1]
 |   +-- B=2
 |   |   +-- C=1   -> valid, 2 colors (new best)
@@ -1006,47 +1075,6 @@ start
     +-- B=3   [PRUNED: B adjacent to A, both color 3]
 ```
  
-> **Search Tree of the Enhanced Algorithm:**
- 
-> Mark every pruned branch with `[PRUNED: reason]` as shown in the example at the beginning of this report.
- 
-```
-BRANCH-AND-BOUND-COLORING(G = (V, E)):
-    n <- |V|
-    for each vertex v in V:
-        color[v] <- 0
-    best_k <- n + 1
-    best_color <- empty
-    calls <- 0
-
-    SOLVE(0)
-    return best_color, best_k, calls
-
-SOLVE(v):
-    calls <- calls + 1
-
-    if v > 0:
-        for each neighbor u of vertex v - 1 with u < v - 1:
-            if color[u] = color[v - 1]:
-                return
-
-    k_now <- number of distinct colors among color[0..v-1]
-    if k_now >= best_k:
-        return
-
-    if v = n:
-        best_k <- k_now
-        best_color <- copy of color
-        return
-
-    c <- 1
-    while c <= n:
-        color[v] <- c
-        SOLVE(v + 1)
-        c <- c + 1
-    color[v] <- 0
-```
- 
 #### 3.3.3 Implementation
  
 > **Note**. Include in your implementation a counter for the number of times the recursive function is called. This should count every visited node in the search tree, including the root and a node that is pruned right after it is entered.
@@ -1054,40 +1082,52 @@ SOLVE(v):
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-BRANCH-AND-BOUND-COLORING(G = (V, E)):
-    n <- |V|
-    for each vertex v in V:
-        color[v] <- 0
-    best_k <- n + 1
-    best_color <- empty
-    calls <- 0
+#include <vector>
+using namespace std;
 
-    SOLVE(0)
-    return best_color, best_k, calls
+int bbN;
+vector<int> bbAdj[1000];
+int bbColor[1000], bbBestColor[1000];
+int bbBestK;
+long long bbCalls;
 
-SOLVE(v):
-    calls <- calls + 1
+int bbCount(int upTo) {
+    bool seen[1001] = {false};
+    int k = 0;
+    for (int i = 0; i < upTo; i++) {
+        if (!seen[bbColor[i]]) { seen[bbColor[i]] = true; k++; }
+    }
+    return k;
+}
 
-    if v > 0:
-        for each neighbor u of vertex v - 1 with u < v - 1:
-            if color[u] = color[v - 1]:
-                return
+void bbSolve(int v) {
+    bbCalls++;
+    if (v > 0) {
+        int w = v - 1;
+        for (int u : bbAdj[w]) {
+            if (u < w && bbColor[u] == bbColor[w]) return;
+        }
+    }
+    int kNow = bbCount(v);
+    if (kNow >= bbBestK) return;
+    if (v == bbN) {
+        bbBestK = kNow;
+        for (int i = 0; i < bbN; i++) bbBestColor[i] = bbColor[i];
+        return;
+    }
+    for (int c = 1; c <= bbN; c++) {
+        bbColor[v] = c;
+        bbSolve(v + 1);
+    }
+    bbColor[v] = 0;
+}
 
-    k_now <- number of distinct colors among color[0..v-1]
-    if k_now >= best_k:
-        return
-
-    if v = n:
-        best_k <- k_now
-        best_color <- copy of color
-        return
-
-    c <- 1
-    while c <= n:
-        color[v] <- c
-        SOLVE(v + 1)
-        c <- c + 1
-    color[v] <- 0
+void runBranchBound() {
+    for (int i = 0; i < bbN; i++) bbColor[i] = 0;
+    bbBestK = bbN + 1;
+    bbCalls = 0;
+    bbSolve(0);
+}
 ```
  
 #### 3.3.4 Time Complexity
