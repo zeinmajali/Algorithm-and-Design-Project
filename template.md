@@ -446,34 +446,33 @@ WELSH-POWELL(G = (V, E)):
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-pair<vector<int>, int> welshPowell(const vector<vector<int>>& adj) {
-    int n = adj.size();
+pair<vector<int>, int> welsh_powell(const vector<vector<int>>& adj) {
+   int n = adj.size();
 
-    vector<int> deg(n);
-    for (int v = 0; v < n; v++) deg[v] = adj[v].size();
+   vector<int> deg(n);
+   for(int v = 0; v < n; v++) deg[v] = adj[v].size();
 
-    vector<int> order(n);
-    iota(order.begin(), order.end(), 0);
-    stable_sort(order.begin(), order.end(),
-                [&](int a, int b) { return deg[a] > deg[b]; });
+   vector<int> order(n);
+   iota(order.begin(), order.end(), 0);
+   stable_sort(order.begin(), order.end(), [&](int a,int b) {return deg[a] > deg[b];});
 
-    vector<int> color(n, 0);
-    vector<char> blocked(n, 0);
-    int c = 0, uncolored = n;
+   vector<int> color(n, 0);
+   vector<char> blocked(n, 0);
+   int c= 0, uncolored = n;
 
-    while (uncolored > 0) {
-        c++;
-        fill(blocked.begin(), blocked.end(), 0);
+   while(uncolored > 0){
+      c++;
+      fill(blocked.begin(), blocked.end(), 0);
 
-        for (int v : order) {
-            if (color[v] == 0 && !blocked[v]) {
-                color[v] = c;
-                uncolored--;
-                for (int u : adj[v]) blocked[u] = 1;
-            }
-        }
-    }
-    return {color, c};
+      for(int v : order) {
+         if(color[v] == 0 && !blocked[v]) {
+            color[v] = c;
+            uncolored--;
+            for(int u : adj[v]) blocked[u] = 1;
+         }
+      }
+   }
+   return {color, c};
 }
 ```
  
