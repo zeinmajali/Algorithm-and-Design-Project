@@ -1162,17 +1162,17 @@ A graph where the first colorings found use many more colors than the optimum, s
  
 > Whose computer did you use? List the team member's name. If someone else's computer was used or you used a cloud service, explain so.
 ```
-[YOUR ANSWER HERE]
+Zein Al-Majali
 ```
  
 > What are the specifications of the environment you used? Write **UNKNOWN** if the RAM type or size are unknown.
  
 | Item | Value |
 |---|---|
-| CPU type and speed | [YOUR ANSWER HERE] |
-| RAM type and size | [YOUR ANSWER HERE] |
-| OS name and version | [YOUR ANSWER HERE] |
-| Programming language and version | [YOUR ANSWER HERE] |
+| CPU type and speed | Processor	Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz, 2112 Mhz, 4 Core(s), 8 Logical Processor(s) |
+| RAM type and size | 8 GB DDR4 |
+| OS name and version | Microsoft Windows 11 Home,	10.0.26300 Build 26300|
+| Programming language and version | C++ git version 2.47.1.windows.2 |
  
 #### 4.1.2 Input Parameters
  
@@ -1186,20 +1186,44 @@ A graph where the first colorings found use many more colors than the optimum, s
  
 | Parameter | Role | Value or formula |
 |---|---|---|
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
+| Number of vertices (n) | Input size (n) | Varies according to the experiment |
+| Number of edges (m) | Tied to n| floor(n(n-1)/4)|
+|Edge selection| Random| Randomly selected distinct vertex pairs|
+|Graph type | fixed| Simple undirected graph|
  
 #### 4.1.3 Instance Generation
  
 > Describe how your generator produces a random instance for a given `n`.
 ```
-[YOUR ANSWER HERE]
+The instance generator produces random undirected graphs for a given number of vertices n. the vertices are labeled from 0 to n-1. The number of edges is calculated as floor(n(n-1)/4, corresponding to approximately 50% of the maximum possible edges. All possible vertex pairs are generated and randomly shuffled. The first m pairs are selected as edges. This ensures that the generated graph contains no self-loops or duplicate edges. Different random seeds are used to generate different instances of the same size.
 ```
  
 > Provide your implementation for the generator.
 >
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
 ```
-[YOUR ANSWER HERE]
+Graph generateRandomGraph(int n, double p, unsigned int seed) {
+    Graph g;
+    g.n = n;
+    g.adj.resize(n);
+
+    mt19937 rng(seed);
+    bernoulli_distribution edgeExists(p);
+
+    for (int i = 0; i &lt; n; i++) {
+        for (int j = i + 1; j &lt; n; j++) {
+
+            if (edgeExists(rng)) {
+                g.edges.push_back({i, j});
+
+                g.adj[i].push_back(j);
+                g.adj[j].push_back(i);
+            }
+        }
+    }
+
+    return g;
+}
 ```
  
 #### 4.1.4 Factors Affecting Running Time
@@ -1210,7 +1234,13 @@ A graph where the first colorings found use many more colors than the optimum, s
  
 | Factor | Algorithms affected | Explanation |
 |---|---|---|
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
+| Graph density | All six algorithms | More edges increase the number of adjacency checks and potential conflics. |
+|Vertex ordering | Greedy 1, Greedy 2, Backtracking, Branch and Bound | The order in which vertices are processed affects color assignment and search-tree exploration. |
+| Degree distribution | Welsh-Powell, DSatur | The distribution of vertex degrees affects vertex selection.|
+|Saturation degree | DSatur | The number of distinct neighboring colors affects vertex selection and priority updates.|
+| Number of required colors | All six algorithms | Graph requiring more colors can increase color-selection and search complexity|
+| Effectiveness of pruning | Backtracking, Branch and Bound | Early detection of invalid or non-promising branches reduces the number of recursive calls.|
+|Quality of the current upper bound| Branch and Bound| A smaller upper bound allows more branches to be eliminated.|
  
 #### 4.1.5 Input Sizes
  
