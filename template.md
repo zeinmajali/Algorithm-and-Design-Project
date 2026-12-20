@@ -208,8 +208,8 @@ E=2
 STEP 1: A  no colored neighbors           -> A = 1
 STEP 2: B  colored neighbors: A(1)        -> B = 2
 STEP 3: C  colored neighbors: A(1), (B)   -> C = 3
-STEP 4: D  colored neighbors: B(2), C(3)  -> B = 2
-STEP 5: E  colored neighbors: D(1)        -> B = 2
+STEP 4: D  colored neighbors: B(2), C(3)  -> D = 1
+STEP 5: E  colored neighbors: D(1)        -> E = 2
 RESULT: 3 colors  A, B, C form a triangle, so 3 is optimal
 ```
  
@@ -279,18 +279,18 @@ GREEDY( G , ordered):
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-vector<int> greedy1(vector<vector<int>>& G, int V){
-  vector<int> color(V,0)
-  for (int v : V){
-    set<int> used;
-    for(int u: G[v]){
-      if (color[u] !=0) used.insert(color[u]);
+pair<vector<int>, int> greedy1(const Graph& G, const vector<int>& ordered) {
+    int n = G.size(), k = 0;
+    vector<int> color(n, 0), used(n + 2, -1);   // used[c] == v  <=>  a neighbor of v has color c
+    for (int v : ordered) {
+        for (int u : G[v])
+            if (color[u] != 0) used[color[u]] = v;
+        int c = 1;
+        while (used[c] == v) c++;
+        color[v] = c;
+        k = max(k, c);
     }
-    int c=1;
-    while(used.count(c)) c++;
-    color[v] = c;
-   }
-  return color;
+    return {color, k};
 }
 ```
  
@@ -646,19 +646,14 @@ DSatur(G):
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
  
 ```
-int DSatur(int n, int m, vector<pair<int, int>> edges) {
-    vector<vector<int>> adj(n);
+pair<vector<int>, int> DSatur(const vector<vector<int>>& adj) {
+    int n = adj.size();
     vector<int> color(n, 0);
     vector<int> degree(n, 0);
     vector<int> saturation(n, 0);
     vector<set<int>> neighborColors(n);
 
-    for (auto [u, v] : edges) {
-        adj[u].push_back(v);
-        adj[v].push_back(u);
-        degree[u]++;
-        degree[v]++;
-    }
+    for (int v = 0; v < n; v++) degree[v] = adj[v].size();
 
     priority_queue<tuple<int, int, int>> pq;
 
@@ -668,7 +663,7 @@ int DSatur(int n, int m, vector<pair<int, int>> edges) {
     int maxColor = 0;
 
     while (!pq.empty()) {
-        auto [sat, deg, id] = pq.top();
+        int id = get<2>(pq.top());
         pq.pop();
 
         int v = -id;
@@ -693,6 +688,8 @@ int DSatur(int n, int m, vector<pair<int, int>> edges) {
             }
         }
     }
+    return {color, maxColor};
+}
 ```
  
 #### 2.3.6 Time Complexity
@@ -1171,7 +1168,7 @@ Zein Al-Majali
 | CPU type and speed | Processor	Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz, 2112 Mhz, 4 Core(s), 8 Logical Processor(s) |
 | RAM type and size | 8 GB DDR4 |
 | OS name and version | Microsoft Windows 11 Home,	10.0.26300 Build 26300|
-| Programming language and version | C++ git version 2.47.1.windows.2 |
+| Programming language and version | C++ g++.exe (Rev7, Built by MSYS2 project) 16.2.0 |
  
 #### 4.1.2 Input Parameters
  
@@ -1201,28 +1198,22 @@ The instance generator produces random undirected graphs for a given number of v
 >
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
 ```
-Graph generateRandomGraph(int n, double p, unsigned int seed) {
-    Graph g;
-    g.n = n;
-    g.adj.resize(n);
-
-    mt19937 rng(seed);
-    bernoulli_distribution edgeExists(p);
-
-    for (int i = 0; i &lt; n; i++) {
-        for (int j = i + 1; j &lt; n; j++) {
-
-            if (edgeExists(rng)) {
-                g.edges.push_back({i, j});
-
-                g.adj[i].push_back(j);
-                g.adj[j].push_back(i);
+Graph generateRandomGraph(int n, uint64_t seed) {
+    mt19937_64 rng(seed);
+    long long pairs = (long long)n * (n - 1) / 2;
+    long long need = pairs / 2;
+    Graph g(n);
+    for (auto& a : g) a.reserve(n / 2 + (int)(4 * sqrt((double)n)) + 4);
+    for (int u = 0; u < n && need > 0; u++)
+        for (int v = u + 1; v < n && need > 0; v++, pairs--)
+            if ((long long)(rng() % (uint64_t)pairs) < need) {
+                g[u].push_back(v);
+                g[v].push_back(u);
+                need--;
             }
-        }
-    }
-
     return g;
 }
+static uint64_t seedFor(int n, int r) { return (uint64_t)n * 1000ULL + r; }
 ```
  
 #### 4.1.4 Factors Affecting Running Time
@@ -1250,7 +1241,7 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
 > **Format:** write the values on one line, smallest first, separated by single spaces. For example: `10 12 14 16 18`
  
 ```
-[YOUR ANSWER HERE]
+6 7 8 9 10 12 14 16
 ```
 
 > The **large** instances are chosen separately for each greedy algorithm, as follows.
@@ -1260,7 +1251,7 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
 > **Format:** write the values on one line, smallest first, separated by single spaces. For example: `1000 2000 4000 12000 24000 48000`
  
 ```
-[YOUR ANSWER HERE]
+400 800 1600 6400 12800 25600
 ```
  
 ### 4.2 Comparing the Greedy Algorithms
@@ -1274,9 +1265,12 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
  
 | n | Greedy 1 | Greedy 2 | Greedy 3 |
 |---|---|---|---|
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
+| 400 | 0.087 | 0.116 | 12.299 |
+| 800 | 0.279 | 0.355 | 47.438 |
+| 1600 | 1.009 | 1.131 | 211.866 |
+| 6400 | 14.020 | 15.633 | 7927.325 |
+| 12800 | 56.679 | 62.408 | TIMEOUT |
+| 25600 | 227.948 | 245.717 | TIMEOUT |
  
  
 #### Predicted and observed growth when `n` doubles
@@ -1284,7 +1278,10 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
 > For each greedy algorithm, state the three input sizes (`n`, `2n`, `4n`) you chose for it in Section 4.1.5, and use their rows in Table 4.2a to *discuss* whether the observed growth in running time is consistent with the complexity analysis you did in Phase 2.
  
 ```
-[YOUR ANSWER HERE]
+Growth when n doubles (observed ratio / predicted ratio):
+- Greedy 1: t(6400)=14.020 t(12800)=56.679 t(25600)=227.948 ms; observed 4.04 and 4.02, predicted 4.00 and 4.00
+- Greedy 2: t(6400)=15.633 t(12800)=62.408 t(25600)=245.717 ms; observed 3.99 and 3.94, predicted 4.00 and 4.00
+- Greedy 3: t(400)=12.299 t(800)=47.438 t(1600)=211.866 ms; observed 3.86 and 4.47, predicted 4.47 and 4.42
 ```
  
 #### Table 4.2b: Approximation Ratio of the greedy algorithms
@@ -1301,12 +1298,30 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
  
 | n | Algorithm | Average ratio | Worst ratio |
 |---|---|---|---|
-| [YOUR ANSWER HERE] | Greedy 1 | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | Greedy 2 | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | Greedy 3 | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | Greedy 1 | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | Greedy 2 | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | Greedy 3 | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
+| 6 | Greedy 1 | 1.000 | 1.000 |
+| 6 | Greedy 2 | 1.000 | 1.000 |
+| 6 | Greedy 3 | 1.000 | 1.000 |
+| 7 | Greedy 1 | 1.067 | 1.333 |
+| 7 | Greedy 2 | 1.000 | 1.000 |
+| 7 | Greedy 3 | 1.000 | 1.000 |
+| 8 | Greedy 1 | 1.067 | 1.333 |
+| 8 | Greedy 2 | 1.000 | 1.000 |
+| 8 | Greedy 3 | 1.000 | 1.000 |
+| 9 | Greedy 1 | 1.067 | 1.333 |
+| 9 | Greedy 2 | 1.067 | 1.333 |
+| 9 | Greedy 3 | 1.000 | 1.000 |
+| 10 | Greedy 1 | 1.100 | 1.250 |
+| 10 | Greedy 2 | 1.000 | 1.000 |
+| 10 | Greedy 3 | 1.000 | 1.000 |
+| 12 | Greedy 1 | 1.090 | 1.250 |
+| 12 | Greedy 2 | 1.050 | 1.250 |
+| 12 | Greedy 3 | 1.000 | 1.000 |
+| 14 | Greedy 1 | 1.090 | 1.250 |
+| 14 | Greedy 2 | 1.090 | 1.250 |
+| 14 | Greedy 3 | 1.050 | 1.250 |
+| 16 | Greedy 1 | 1.200 | 1.200 |
+| 16 | Greedy 2 | 1.000 | 1.000 |
+| 16 | Greedy 3 | 1.000 | 1.000 |
  
 #### Question 4.2.1
  
@@ -1326,24 +1341,52 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
  
 | n | Brute force | Enhancement 1 | Enhancement 2 |
 |---|---|---|---|
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
+| 6 | 0.687 | 0.610 | 0.019 |
+| 7 | 11.282 | 9.119 | 0.307 |
+| 8 | 215.194 | 156.131 | 0.279 |
+| 9 | 4998.926 | 2051.841 | 2.077 |
+| 10 | TIMEOUT | TIMEOUT | 4.405 |
+| 12 | TIMEOUT | TIMEOUT | 270.763 |
+| 14 | TIMEOUT | TIMEOUT | 1918.303 |
+| 16 | TIMEOUT | TIMEOUT | 2160.525 |
  
 #### Table 4.3b: Number of tree nodes visited
  
 | n | Brute force | Enhancement 1 | Enhancement 2 |
 |---|---|---|---|
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
-| [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] | [YOUR ANSWER HERE] |
+| 6 | 55987 | 25617 | 713 |
+| 7 | 960800 | 350123 | 10227 |
+| 8 | 19173961 | 4602479 | 12491 |
+| 9 | 435848050 | 85057786 | 80490 |
+| 10 | TIMEOUT | TIMEOUT | 180249 |
+| 12 | TIMEOUT | TIMEOUT | 12038300 |
+| 14 | TIMEOUT | TIMEOUT | 83575961 |
+| 16 | TIMEOUT | TIMEOUT | 88846011 |
  
 #### Predicted and observed growth when `n` increases
  
 > Use Table 4.3a to *discuss* whether the observed growth in the running time of the **brute-force algorithm** is consistent with the complexity analysis you did in Phase 3. The two enhancements are covered in Question 4.3.2.
  
 ```
-[YOUR ANSWER HERE]
+Brute force growth (observed time ratio / predicted ratio (n+1)^(n+1) / n^n):
+- n 6 to 7: observed 16.43, predicted 17.65 (nodes 55987 to 960800)
+- n 7 to 8: observed 19.07, predicted 20.37 (nodes 960800 to 19173961)
+- n 8 to 9: observed 23.23, predicted 23.09 (nodes 19173961 to 435848050)
+
+Node growth of the enhancements (observed ratio of average nodes, n to n+1):
+- Enhancement 1, n 6 to 7: 13.67
+- Enhancement 1, n 7 to 8: 13.15
+- Enhancement 1, n 8 to 9: 18.48
+- Enhancement 2, n 6 to 7: 14.35
+- Enhancement 2, n 7 to 8: 1.22
+- Enhancement 2, n 8 to 9: 6.44
+- Enhancement 2, n 9 to 10: 2.24
+- Enhancement 2, n 10 to 11: 39.78
+- Enhancement 2, n 11 to 12: 1.68
+- Enhancement 2, n 12 to 13: 0.27
+- Enhancement 2, n 13 to 14: 25.37
+- Enhancement 2, n 14 to 15: 0.60
+- Enhancement 2, n 15 to 16: 1.78
 ```
  
  
@@ -1353,8 +1396,8 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
  
 | Check | Result (Yes/No) |
 |---|---|
-| All exact algorithms that finished returned the same optimal value on every instance | [YOUR ANSWER HERE] |
-| No greedy algorithm returned a value better than the optimal value on any instance | [YOUR ANSWER HERE] |
+| All exact algorithms that finished returned the same optimal value on every instance | Yes |
+| No greedy algorithm returned a value better than the optimal value on any instance | Yes |
  
 #### Question 4.3.1
  
@@ -1380,12 +1423,12 @@ Graph generateRandomGraph(int n, double p, unsigned int seed) {
  
 | Algorithm | Largest `n` solved in <= 10s |
 |---|---|
-| Brute force | [YOUR ANSWER HERE] |
-| Enhancement 1 | [YOUR ANSWER HERE] | 
-| Enhancement 2 | [YOUR ANSWER HERE] | 
-| Greedy 1 | [YOUR ANSWER HERE] | 
-| Greedy 2 | [YOUR ANSWER HERE] |
-| Greedy 3 | [YOUR ANSWER HERE] |
+| Brute force | 9 |
+| Enhancement 1 | 9 |
+| Enhancement 2 | 16 |
+| Greedy 1 | 30000 |
+| Greedy 2 | 30000 |
+| Greedy 3 | 6400 |
  
 #### Question 4.4.1
  
