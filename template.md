@@ -535,6 +535,10 @@ Edges: (A,C), (A,D), (B,C), (B,D). [complete bipartite graph]
 > **Optimal solution found by the algorithm:**
 ```
 2 colors
+A = 1
+B = 1
+C = 2
+D = 2
 ```
  
 > **Value of this solution (a number only):**
@@ -570,6 +574,13 @@ Edges: (A,B),(A,D),(A,F),(B,C),(B,E),(B,G),(C,E),(C,G),(D,F),(D,G),(E,F)
 > **Solution found by the algorithm:**
 ```
 4 colors
+A = 2
+B = 1
+C = 2
+D = 3
+E = 3
+F = 1
+G = 4
 ```
  
 > **Value of the algorithm's solution (a number only):**
@@ -580,6 +591,13 @@ Edges: (A,B),(A,D),(A,F),(B,C),(B,E),(B,G),(C,E),(C,G),(D,F),(D,G),(E,F)
 > **Optimal solution:**
 ```
 3 colors
+A = 1
+B = 2
+C = 3
+D = 2
+E = 1
+F = 3
+G = 1
 ```
  
 > **Optimal value (a number only):**
