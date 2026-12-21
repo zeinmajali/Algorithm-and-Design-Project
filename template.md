@@ -82,7 +82,7 @@ Given an undirected graph G=(V,E) and must assign a color to every vertex so tha
 > What conditions must a solution satisfy to be valid?
  
 ```
-- 1≤n≤1000
+- 1≤n≤30000
 - 0≤m≤n(n-1)/2: no loops, no multiple edges and undirected complete graph
 - Every vertex must receive exactly one color
 - For every edge (u,v): c(u)≠c(v)
@@ -141,7 +141,7 @@ A, B, C form a triangle, so at least 3 colors are needed. The coloring above use
   Giving neighboring regions different colors.
 
 3. Wireless frequency assignment:
-  A voiding interference between nearby transmitters
+  Avoiding interference between nearby transmitters
 ```
  
 ### 1.7 Resources
@@ -251,11 +251,11 @@ D=2
  
 > **Step-by-step trace of the algorithm:**
 ```
-ORDER: A, B, D, C
+ORDER: A, D, B, C
 STEP 1: A  no colored neighbors                           -> A = 1
 STEP 2: D  neighbor c is uncolored                        -> D = 1
-STEP 3: B  colored neighbors: A(1)                        -> A = 2
-STEP 4: C  colored neighbors: B(2), D(1) colors 1, 2 used -> A = 3
+STEP 3: B  colored neighbors: A(1)                        -> B = 2
+STEP 4: C  colored neighbors: B(2), D(1) colors 1, 2 used -> C = 3
 RESULT: 3 colors, but the path is bipartite, so 2 is enough
 The bad order let the two endpoints share color 1, which then blocked both colors for C.
 ```
@@ -300,22 +300,22 @@ pair<vector<int>, int> greedy1(const Graph& G, const vector<int>& ordered) {
  
 > **Best-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-O(n + m)
+O(n)
 ```
  
 > **Best case: the kind of input that causes it, and the justification:**
 ```
-Occurs when the graph is sparse  and each vertex has relatively few neighbors.
+Occurs when the graph has no edge (m=0). Every vertex is colored 1 immediately, because the loop over its neighbors is empty and the search for a free color stops at the first color. The algorithm only visit the n vertices.
 ```
  
 > **Worst-case complexity (Big-O expression only, for example `O(n log n)`):**
 ```
-O(n² + m)
+O(n + m)
 ```
  
 > **Worst case: the kind of input that causes it, and the justification:**
 ```
-Occurs when the graph is dense ertices have many neighbors.
+Occurs when the graph is dense. Every vertex marks the colors of all its neighbors (each edge is looked at twice in total), and the search for a free color takes at most deg(v) + 1 steps, so the total work is O(n + m). For a complete graph m = n(n-1)/2, so the running time is O(n^2).
 ```
  
 ### 2.2 Greedy Algorithm 2
@@ -338,7 +338,7 @@ Welsh-Powell is a greedy graph coloring algorithm that colors the graph one colo
 3- set an initial color c=1.
 4- Go through the sorted list one-by-one, color with c each uncolored vertex that is not adjacent to a vertex that is already colored c.
 5- once you finish the list, repeat step 4 with a new c=c+1.
-6- stop the algorithm ones all the vertices are colored. 
+6- stop the algorithm once all the vertices are colored. 
 ```
  
 #### 2.2.2 Example
@@ -368,7 +368,7 @@ color3:{A,D}
 1. Calculate the degrees of all the vertices {B, C, D, A, E}
 2. Color B the color1, since C,D and A are adjacent to B we do not color them and color E with color1.
 3. Color C color2, since A and D are adjacent to C we do not color them.
-4. Moving to the next vertex A we color it color3 and since D is not ajacent to A we also color it the same color.
+4. Moving to the next vertex A we color it color3 and since D is not adjacent to A we also color it the same color.
 ```
  
 #### 2.2.3 Counterexample
@@ -1168,7 +1168,7 @@ Zein Al-Majali
 | CPU type and speed | Processor	Intel(R) Core(TM) i5-10210U CPU @ 1.60GHz, 2112 Mhz, 4 Core(s), 8 Logical Processor(s) |
 | RAM type and size | 8 GB DDR4 |
 | OS name and version | Microsoft Windows 11 Home,	10.0.26300 Build 26300|
-| Programming language and version | C++ g++.exe (Rev7, Built by MSYS2 project) 16.2.0 |
+| Programming language and version | C++17, g++.exe (Rev7, Built by MSYS2 project) 16.2.0, compiled with -O2 |
  
 #### 4.1.2 Input Parameters
  
@@ -1191,13 +1191,15 @@ Zein Al-Majali
  
 > Describe how your generator produces a random instance for a given `n`.
 ```
-The instance generator produces random undirected graphs for a given number of vertices n. the vertices are labeled from 0 to n-1. The number of edges is calculated as floor(n(n-1)/4, corresponding to approximately 50% of the maximum possible edges. All possible vertex pairs are generated and randomly shuffled. The first m pairs are selected as edges. This ensures that the generated graph contains no self-loops or duplicate edges. Different random seeds are used to generate different instances of the same size.
+The instance generator produces a random simple undirected graph for a given number of vertices n. The vertices are labeled 0 to n-1 and the number of edges is m = floor(n(n-1)/4), which is about 50% of the maximum possible number of edges. All vertex pairs (u,v) with u < v are scanned once, and each pair is selected with probability (number of edges still needed) / (number of pairs still left). This selects exactly m distinct pairs, uniformly at random, so the graph has no self-loops and no duplicate edges. The random generator is the 64-bit Mersenne Twister with seed n*1000 + r, where r = 0..4 is the repetition number, so every algorithm receives the same 5 instances for each n.
 ```
  
 > Provide your implementation for the generator.
 >
 > **Warning.** Your answer must not contain any line that starts with three backticks. If you copy code from a website or an AI tool, delete such lines (they usually appear just before and just after the code).
 ```
+using Graph = vector<vector<int>>;   // adjacency lists
+
 Graph generateRandomGraph(int n, uint64_t seed) {
     mt19937_64 rng(seed);
     long long pairs = (long long)n * (n - 1) / 2;
@@ -1224,7 +1226,7 @@ static uint64_t seedFor(int n, int r) { return (uint64_t)n * 1000ULL + r; }
  
 | Factor | Algorithms affected | Explanation |
 |---|---|---|
-| Graph density | All six algorithms | More edges increase the number of adjacency checks and potential conflics. |
+| Graph density | All six algorithms | More edges increase the number of adjacency checks and potential conflicts. |
 |Vertex ordering | Greedy 1, Greedy 2, Backtracking, Branch and Bound | The order in which vertices are processed affects color assignment and search-tree exploration. |
 | Degree distribution | Welsh-Powell, DSatur | The distribution of vertex degrees affects vertex selection.|
 |Saturation degree | DSatur | The number of distinct neighboring colors affects vertex selection and priority updates.|
@@ -1278,10 +1280,13 @@ static uint64_t seedFor(int n, int r) { return (uint64_t)n * 1000ULL + r; }
 > For each greedy algorithm, state the three input sizes (`n`, `2n`, `4n`) you chose for it in Section 4.1.5, and use their rows in Table 4.2a to *discuss* whether the observed growth in running time is consistent with the complexity analysis you did in Phase 2.
  
 ```
-Growth when n doubles (observed ratio / predicted ratio):
-- Greedy 1: t(6400)=14.020 t(12800)=56.679 t(25600)=227.948 ms; observed 4.04 and 4.02, predicted 4.00 and 4.00
-- Greedy 2: t(6400)=15.633 t(12800)=62.408 t(25600)=245.717 ms; observed 3.99 and 3.94, predicted 4.00 and 4.00
-- Greedy 3: t(400)=12.299 t(800)=47.438 t(1600)=211.866 ms; observed 3.86 and 4.47, predicted 4.47 and 4.42
+Greedy 1 (n = 6400, 12800, 25600): the worst-case analysis from Phase 2 is O(n + m), and in our instances m = floor(n(n-1)/4) is about n^2/4, so m quadruples every time n doubles and dominates the time. The prediction is a ratio of about 4. Observed: 56.679 / 14.020 = 4.04 and 227.948 / 56.679 = 4.02. This is consistent with the analysis.
+
+Greedy 2, Welsh-Powell (n = 6400, 12800, 25600): the worst case from Phase 2 is O(n^2) (about n/12 color classes, each needing a pass over the n vertices, plus the m edge visits), which also predicts a ratio of about 4. Observed: 62.408 / 15.633 = 3.99 and 245.717 / 62.408 = 3.94. This is consistent with the analysis.
+
+Greedy 3, DSatur (n = 400, 800, 1600): the worst case from Phase 2 is O(m log n). With m about n^2/4 the predicted ratios are 4.47 (400 to 800) and 4.42 (800 to 1600). Observed: 47.438 / 12.299 = 3.86 and 211.866 / 47.438 = 4.47. This is consistent with the analysis; the first ratio is a little low, probably because 12 ms is short enough to be affected by timer noise and caching. The growth continues at larger sizes: 7927.325 ms at n = 6400, and TIMEOUT at 12800 and 25600.
+
+The small differences from the predicted ratios come from cache and memory effects and normal timing noise on a laptop.
 ```
  
 #### Table 4.2b: Approximation Ratio of the greedy algorithms
@@ -1328,7 +1333,9 @@ Growth when n doubles (observed ratio / predicted ratio):
 > Which greedy algorithm is the most accurate? Explain why its strategy works better on your instances.
  
 ```
-[YOUR ANSWER HERE]
+Greedy 3 (DSatur) is the most accurate. Its average ratio is 1.000 for every n in the small set except n = 14 (1.050), and its worst ratio is never above 1.250. Welsh-Powell (Greedy 2) has average ratios up to 1.090 (n = 14) and a worst ratio of 1.333 (n = 9). First-fit (Greedy 1) is the least accurate, with average ratios up to 1.200 (n = 16) and a worst ratio of 1.333 (n = 7, 8 and 9).
+
+Why DSatur works better: first-fit colors the vertices in a fixed order that ignores the graph, so it can give two non-adjacent vertices the same color early, which later blocks colors for a vertex that is adjacent to both (as in the path counterexample of 2.1.3). Welsh-Powell uses the degree, but only the initial degree, and it never looks at which colors the neighbors already have. DSatur always picks the vertex that is the most constrained at that moment, the one whose neighbors already use the most different colors, and colors it while it still has options. The vertices that are most likely to force a new color are colored first. On our dense graphs, where most vertices end up constrained, this strategy found the optimal number of colors in almost every instance. It is also the slowest of the three, as shown in Table 4.2a.
 ```
  
 ### 4.3 Comparing the Exact Algorithms
@@ -1368,7 +1375,7 @@ Growth when n doubles (observed ratio / predicted ratio):
 > Use Table 4.3a to *discuss* whether the observed growth in the running time of the **brute-force algorithm** is consistent with the complexity analysis you did in Phase 3. The two enhancements are covered in Question 4.3.2.
  
 ```
-Brute force growth (observed time ratio / predicted ratio (n+1)^(n+1) / n^n):
+Brute force enumerates every assignment of n colors to n vertices, so the search tree has 1 + n + n^2 + ... + n^n nodes. Going from n to n+1 should multiply the running time by about (n+1)^(n+1) / n^n. Observed ratios from Table 4.3a against this prediction:
 - n 6 to 7: observed 16.43, predicted 17.65 (nodes 55987 to 960800)
 - n 7 to 8: observed 19.07, predicted 20.37 (nodes 960800 to 19173961)
 - n 8 to 9: observed 23.23, predicted 23.09 (nodes 19173961 to 435848050)
@@ -1387,6 +1394,7 @@ Node growth of the enhancements (observed ratio of average nodes, n to n+1):
 - Enhancement 2, n 13 to 14: 25.37
 - Enhancement 2, n 14 to 15: 0.60
 - Enhancement 2, n 15 to 16: 1.78
+The observed growth is very close to the Phase 3 analysis of O(n^n) for dense graphs, where an invalid leaf is rejected after checking only a few edges. The node counts confirm it: 9^9 = 387,420,489, and the tree with n = 9 has 435,848,050 nodes. For n = 10 the time would be about 25 times that of n = 9, which is more than 120 seconds, so the TIMEOUT at n = 10 is expected.
 ```
  
  
@@ -1404,7 +1412,13 @@ Node growth of the enhancements (observed ratio of average nodes, n to n+1):
 > Which enhancement is more effective? Explain why, referring to how each one prunes the search tree.
  
 ```
-[YOUR ANSWER HERE]
+Enhancement 2 (branch and bound) is far more effective.
+
+Enhancement 1 (backtracking) prunes only when the vertex just colored has the same color as an already-colored neighbor. Every branch it keeps is a valid partial coloring, so it still explores all valid colorings, including colorings that use many colors and colorings that are just renamings of each other. Brute force has no pruning and checks the edges only at the leaves.
+
+Enhancement 2 does the same conflict check and adds a bound: it also abandons a branch as soon as the number of colors already used is at least the best solution found so far, because that branch cannot give a better answer. After the first good solution is found, only colorings that use fewer colors than the current best are explored, so most of the tree is cut near the root.
+
+The data confirm it. At n = 9 the average number of visited nodes is 435,848,050 for brute force, 85,057,786 for backtracking and 80,490 for branch and bound (about 1,057 times fewer than backtracking). The running times at n = 9 are 4998.926 ms, 2051.841 ms and 2.077 ms (about 988 times faster than backtracking). Brute force and backtracking both finish only up to n = 9 and TIMEOUT at n = 10, while branch and bound finishes up to n = 16.
 ```
  
 #### Question 4.3.2
@@ -1412,7 +1426,11 @@ Node growth of the enhancements (observed ratio of average nodes, n to n+1):
 > Is the observed growth of each enhancement close to its worst-case complexity? Explain the difference.
  
 ```
-[YOUR ANSWER HERE]
+No, the observed growth of both enhancements is clearly below their worst-case complexity of O(n^n * n).
+
+Enhancement 1 (backtracking): the average number of nodes grows by factors of 13.67 (n 6 to 7), 13.15 (7 to 8) and 18.48 (8 to 9), while the n^n growth would give 17.65, 20.37 and 23.09. The worst case happens when there are no edges, because then no branch is ever pruned and all n^n leaves are visited. Our graphs have half of all possible edges, so a conflict appears quickly in most branches and large parts of the tree are cut. The growth is still very fast (more than 13 times per added vertex), because the number of valid colorings itself grows super-exponentially.
+
+Enhancement 2 (branch and bound): from n = 10 (180,249 nodes) to n = 16 (88,846,011 nodes) the number of nodes grows by a total factor of about 493 over 6 steps, which is about 2.8 per added vertex. This is far below n^n. The bound keeps the search to colorings that use fewer colors than the best found so far, and the optimal number of colors in our instances is small (4 or 5 colors for n from 10 to 16). Its growth is also irregular: for example the average nodes dropped by a factor of 0.27 from n = 12 to 13 and by 0.60 from n = 14 to 15, and jumped by 39.78 from n = 10 to 11. The reason is that the number of visited nodes depends on the optimal value of each instance and on how early the search finds an optimal coloring, and not only on n. The worst case for branch and bound needs a graph where good solutions are found only at the very end and almost nothing is pruned, which does not happen on random graphs of this density.
 ```
  
 ### 4.4 Comparing the Greedy and Exact Algorithms
@@ -1435,5 +1453,11 @@ Node growth of the enhancements (observed ratio of average nodes, n to n+1):
 > Based on Tables 4.2b and 4.4, which algorithm would you use for which input sizes, and why?
  
 ```
-[YOUR ANSWER HERE]
+For n up to 16, use Enhancement 2 (branch and bound). It is the only exact algorithm that finishes for n > 9 (Table 4.4) and takes about 2.2 seconds at n = 16 (Table 4.3a). It returns the optimal number of colors, which the greedy algorithms do not always do: their worst ratios in Table 4.2b reach 1.333.
+
+For n larger than 16 and up to about 6400, use Greedy 3 (DSatur). Exact search is no longer possible, and DSatur had the best ratios in Table 4.2b (1.000 on all sizes except n = 14, where it is 1.050). The limit is time: it needs 7927.325 ms at n = 6400, and it timed out at n = 12800, so 6400 is the largest size it solves in 10 seconds (Table 4.4).
+
+For n above 6400, or when speed matters, use Greedy 2 (Welsh-Powell). It took 245.717 ms at n = 25600 and solved n = 30000 in 10 seconds. It is as fast as first-fit (15.633 ms and 14.020 ms at n = 6400), and it is more accurate: its average ratio is at most 1.090 against up to 1.200 for first-fit, so Greedy 1 is not needed unless the vertex order is fixed on purpose. The value 30000 in Table 4.4 for Greedy 1 and Greedy 2 is the largest size we tested, limited by the memory needed to store the graph, not by the 10 seconds limit.
+
+Table 4.2b only covers n up to 16, because the optimal value is not known for larger graphs, so the accuracy of the greedy algorithms on large inputs is not measured here.
 ```
